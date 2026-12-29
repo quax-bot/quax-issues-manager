@@ -1,0 +1,62 @@
+name: Read the review of a QuaX pull request
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the QuaX pull request
+        required: true
+        type: string
+
+run-name: Read the review of ${{ inputs.pr }}
+
+permissions: {}
+
+jobs:
+  read:
+    name: Export the review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+
+    steps:
+      - name: Export the review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          QUAX: Teskann/QuaX
+          PR: ${{ inputs.pr }}
+          # Against prompt injection, nothing written by anyone else is exported.
+          # A user can take a freed name, never an id, and only an app can have a name in [bot].
+          # In order: teskann, quax-bot, CodeRabbit.
+          TRUSTED: (.user // .creator) | .id == 47865674 or .id == 337335176 or .login == "coderabbitai[bot]"
+          OUT: ${{ runner.temp }}/data
+        run: |
+          set -euo pipefail
+          [[ "$PR" =~ ^[1-9][0-9]*$ ]] || { echo "Invalid pull request: $PR"; exit 1; }
+          mkdir "$OUT"
+
+          export_list() {
+            gh api --paginate --slurp "repos/$QUAX/$1?per_page=100" | jq "add // [] | map(select($TRUSTED) | $2)" > "$OUT/$3"
+          }
+
+          gh api "repos/$QUAX/pulls/$PR" \
+            --jq '{number, state, author: .user.login, author_id: .user.id, head: .head.sha, url: .html_url}' > "$OUT/pull.json"
+          export_list "pulls/$PR/reviews" \
+            '{id, author: .user.login, author_id: .user.id, state, commit_id, submitted_at, body}' reviews.json
+          export_list "pulls/$PR/comments" \
+            '{id, in_reply_to_id, author: .user.login, author_id: .user.id, path, line, commit_id, created_at, updated_at, url: .html_url, body}' \
+            review-comments.json
+          export_list "issues/$PR/comments" \
+            '{id, author: .user.login, author_id: .user.id, created_at, updated_at, body}' comments.json
+          head=$(jq -r .head "$OUT/pull.json")
+          export_list "commits/$head/statuses" \
+            '{context, state, description, created_at}' statuses.json
+
+      - name: Publish it
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: review
+          path: ${{ runner.temp }}/data
+          if-no-files-found: error
+          retention-days: 1
