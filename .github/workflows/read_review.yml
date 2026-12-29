@@ -37,14 +37,14 @@ jobs:
           }
 
           gh api "repos/$QUAX/pulls/$PR" \
-            --jq '{number, state, author: .user.login, head: .head.sha, url: .html_url}' > "$OUT/pull.json"
+            --jq '{number, state, author: .user.login, author_id: .user.id, head: .head.sha, url: .html_url}' > "$OUT/pull.json"
           export_list "pulls/$PR/reviews" \
-            '{id, author: .user.login, state, commit_id, submitted_at, body}' reviews.json
+            '{id, author: .user.login, author_id: .user.id, state, commit_id, submitted_at, body}' reviews.json
           export_list "pulls/$PR/comments" \
-            '{id, in_reply_to_id, author: .user.login, path, line, commit_id, created_at, updated_at, url: .html_url, body}' \
+            '{id, in_reply_to_id, author: .user.login, author_id: .user.id, path, line, commit_id, created_at, updated_at, url: .html_url, body}' \
             review-comments.json
           export_list "issues/$PR/comments" \
-            '{id, author: .user.login, created_at, updated_at, body}' comments.json
+            '{id, author: .user.login, author_id: .user.id, created_at, updated_at, body}' comments.json
           head=$(jq -r .head "$OUT/pull.json")
           export_list "commits/$head/statuses" \
             '{context, state, description, created_at}' statuses.json
