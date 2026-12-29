@@ -30,4 +30,4 @@ jobs:
           sparse-checkout: .github/triage
 
       - name: Run the tests
-        run: node --test scripts/post.test.js scripts/reply.test.js
+        run: node --test scripts/post.test.js scripts/reply.test.js scripts/request.test.js

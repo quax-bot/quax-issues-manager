@@ -1,0 +1,42 @@
+name: Request a review of CodeRabbit on QuaX
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the QuaX pull request, opened from quax-bot/quax-fork
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: request-review-${{ inputs.pr }}
+  cancel-in-progress: false
+
+jobs:
+  request:
+    name: Request the review
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: quax
+    permissions:
+      contents: read
+
+    steps:
+      - name: Clone the scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      # The input goes through the environment, never inlined into the script
+      - name: Post the request
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR: ${{ inputs.pr }}
+        with:
+          github-token: ${{ secrets.QUAX_BOT_TOKEN }}
+          script: |
+            const request = require('./scripts/request.js')
+            await request({ github, core, pr: process.env.PR })
