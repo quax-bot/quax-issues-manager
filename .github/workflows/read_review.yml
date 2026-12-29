@@ -29,7 +29,7 @@ jobs:
           # Against prompt injection, nothing written by anyone else is exported.
           # A user can take a freed name, never an id, and only an app can have a name in [bot].
           # In order: teskann, quax-bot, CodeRabbit.
-          TRUSTED: (.user // .creator) | .id == 47865674 or .id == 337335176 or .login == "coderabbitai[bot]"
+          TRUSTED: .user | .id == 47865674 or .id == 337335176 or .login == "coderabbitai[bot]"
           OUT: ${{ runner.temp }}/data
         run: |
           set -euo pipefail
@@ -50,8 +50,10 @@ jobs:
           export_list "issues/$PR/comments" \
             '{id, author: .user.login, author_id: .user.id, created_at, updated_at, body}' comments.json
           head=$(jq -r .head "$OUT/pull.json")
-          export_list "commits/$head/statuses" \
-            '{context, state, description, created_at}' statuses.json
+          gh api --paginate --slurp "repos/$QUAX/commits/$head/check-runs?per_page=100" \
+            | jq 'map(.check_runs[]) | map(select(.app.slug == "coderabbitai")
+              | {name, status, conclusion, title: .output.title, summary: .output.summary, started_at, completed_at})' \
+            > "$OUT/checks.json"
 
       - name: Publish it
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0

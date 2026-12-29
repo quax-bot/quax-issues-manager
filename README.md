@@ -12,7 +12,7 @@ can write to, so it works here and these workflows reach QuaX for it:
 Two more workflows serve the sessions that open pull requests on QuaX, to discuss the review of
 CodeRabbit:
 
-- `read_review.yml` publishes a pull request, its reviews, comments and commit statuses as the
+- `read_review.yml` publishes a pull request, its reviews, comments and CodeRabbit checks as the
   `review` artifact of its run. Against prompt injection, it only exports what teskann, CodeRabbit
   and `quax-bot` wrote;
 - `reply_review.yml` replies as `quax-bot` to a review comment of CodeRabbit, only on an open pull
