@@ -1,0 +1,53 @@
+name: Reply to CodeRabbit on QuaX
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Number of the QuaX pull request, opened from quax-bot/quax-fork
+        required: true
+        type: string
+      comment:
+        description: Id of the CodeRabbit review comment that starts the thread
+        required: true
+        type: string
+      body:
+        description: Markdown of the reply
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: reply-review-${{ inputs.comment }}
+  cancel-in-progress: false
+
+jobs:
+  reply:
+    name: Reply to the review comment
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: quax
+    permissions:
+      contents: read
+
+    steps:
+      - name: Clone the scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+
+      # The inputs go through the environment, never inlined into the script
+      - name: Post the reply
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR: ${{ inputs.pr }}
+          COMMENT: ${{ inputs.comment }}
+          BODY: ${{ inputs.body }}
+        with:
+          github-token: ${{ secrets.QUAX_BOT_TOKEN }}
+          script: |
+            const reply = require('./scripts/reply.js')
+            const { PR: pr, COMMENT: comment, BODY: body } = process.env
+            await reply({ github, core, inputs: { pr, comment, body } })
