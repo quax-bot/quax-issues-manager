@@ -26,6 +26,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           QUAX: Teskann/QuaX
           PR: ${{ inputs.pr }}
+          # Against prompt injection, nothing written by anyone else is exported.
+          # A user can take a freed name, never an id, and only an app can have a name in [bot].
+          # In order: teskann, quax-bot, CodeRabbit.
+          TRUSTED: (.user // .creator) | .id == 47865674 or .id == 337335176 or .login == "coderabbitai[bot]"
           OUT: ${{ runner.temp }}/data
         run: |
           set -euo pipefail
@@ -33,7 +37,7 @@ jobs:
           mkdir "$OUT"
 
           export_list() {
-            gh api --paginate --slurp "repos/$QUAX/$1?per_page=100" | jq "add // [] | map($2)" > "$OUT/$3"
+            gh api --paginate --slurp "repos/$QUAX/$1?per_page=100" | jq "add // [] | map(select($TRUSTED) | $2)" > "$OUT/$3"
           }
 
           gh api "repos/$QUAX/pulls/$PR" \

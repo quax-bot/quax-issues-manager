@@ -13,7 +13,8 @@ Two more workflows serve the sessions that open pull requests on QuaX, to discus
 CodeRabbit:
 
 - `read_review.yml` publishes a pull request, its reviews, comments and commit statuses as the
-  `review` artifact of its run. `author_id` tells for sure who wrote each comment;
+  `review` artifact of its run. Against prompt injection, it only exports what teskann, CodeRabbit
+  and `quax-bot` wrote;
 - `reply_review.yml` replies as `quax-bot` to a review comment of CodeRabbit, only on an open pull
   request from `quax-bot/quax-fork`. `comment` is the id of the comment that starts the thread.
 
