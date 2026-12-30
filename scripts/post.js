@@ -33,14 +33,16 @@ function parseAnswers(json) {
 const commentBody = ({ comment, triage }) =>
   triage ? `${comment}\n\n<!-- quax-triage ${JSON.stringify(triage)} -->` : comment
 
-async function isOpenIssue(github, number) {
+// Merging a fix closes its issue as completed, often before the answer about the fix is posted
+async function isOpenOrCompletedIssue(github, number) {
   const { data } = await github.rest.issues.get({ ...QUAX, issue_number: number })
-  return data.state === 'open' && !data.pull_request
+  const completed = data.state === 'closed' && data.state_reason === 'completed'
+  return (data.state === 'open' || completed) && !data.pull_request
 }
 
 async function postAnswer(github, core, answer) {
-  if (!(await isOpenIssue(github, answer.issue))) {
-    core.warning(`#${answer.issue} is not an open issue: skipped`)
+  if (!(await isOpenOrCompletedIssue(github, answer.issue))) {
+    core.warning(`#${answer.issue} is not an open or completed issue: skipped`)
     return
   }
   const body = commentBody(answer)
