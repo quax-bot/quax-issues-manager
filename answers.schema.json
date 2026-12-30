@@ -17,7 +17,7 @@
         "required": ["issue", "comment"],
         "properties": {
           "issue": {
-            "description": "Number of the open QuaX issue to comment on. One answer per issue.",
+            "description": "Number of the QuaX issue to comment on, open or closed as completed. One answer per issue.",
             "type": "integer"
           },
           "comment": {

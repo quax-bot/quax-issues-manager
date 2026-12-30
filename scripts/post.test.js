@@ -5,8 +5,10 @@ const post = require('./post.js')
 
 const ISSUES = {
   1: { state: 'open' },
-  2: { state: 'closed' },
+  2: { state: 'closed', state_reason: 'not_planned' },
   3: { state: 'open', pull_request: {} },
+  4: { state: 'closed', state_reason: 'completed' },
+  5: { state: 'closed', state_reason: 'duplicate' },
 }
 
 function fakeGithub() {
@@ -41,13 +43,20 @@ test('Should append the triage block to the comment', async () => {
   )
 })
 
-test('Should skip closed issues and pull requests', async () => {
+test('Should post on an issue closed as completed', async () => {
+  const { github, comments } = fakeGithub()
+  await run(github, [{ issue: 4, comment: 'Fixed in #12.' }])
+  assert.equal(comments.length, 1, 'The merge of a fix closes the issue before it is answered')
+})
+
+test('Should skip pull requests and issues closed for another reason', async () => {
   const { github, comments } = fakeGithub()
   await run(github, [
-    { issue: 2, comment: 'Closed' },
+    { issue: 2, comment: 'Not planned' },
     { issue: 3, comment: 'Pull request' },
+    { issue: 5, comment: 'Duplicate' },
   ])
-  assert.equal(comments.length, 0, 'Only open issues should get a comment')
+  assert.equal(comments.length, 0, 'Only open or completed issues should get a comment')
 })
 
 const rejected = [
