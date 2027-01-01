@@ -19,8 +19,8 @@ When you are done, no open issue is left unaddressed. An open issue is addressed
 
 - waiting for the author: the last word is a question to the author (from you or `teskann`),
   labelled `needs info`, asked less than 30 days ago;
-- waiting for the maintainer: `@teskann` was asked something and has not answered yet, or the issue
-  is clear, labelled, and simply needs work (a confirmed bug, an accepted feature request);
+- waiting for the maintainer: the issue is labelled and needs work or a decision of `teskann` (a
+  confirmed bug, a feature request). They read the issues: no comment or tag is needed for that;
 - nothing in the latest comments calls for an answer: no unanswered question, new information to
   react to, untranslated text, or confirmation of a fix.
 
@@ -109,9 +109,9 @@ duplicate. So also check the open bugs that you would skip against the QuaX comm
 last comment on them (`git -C quax log --since=<date> --oneline`): when a commit touches what the
 bug is about or fixes one of its duplicates, handle the issue as "Already fixed".
 
-When the focus or a hot topic of the shared memory names an issue that gathers a problem, revisit
-every open issue of that topic, link it to the gathering issue and use that issue as the only
-duplicate target.
+When the focus or a hot topic of the shared memory names an issue that gathers a problem, use that
+issue as the only duplicate target. Go back to an older open issue of that topic only to close it as
+a duplicate, never to add a link or news that doesn't settle it.
 
 Also review the issues that already have labels and whose last comment is not yours: they may be
 wrongly labelled (wrong type, wrong area, a stale `needs info`, a missing `enough context` or
@@ -169,7 +169,8 @@ Reuse the existing labels first. Add every label that fits:
 - a state, when it applies: `needs info` (you asked the author something), `possibly fixed` (you
   think a released version fixed it), `api change` (X changed its API on its side).
 - `enough context`: the issue holds what a developer needs to investigate it, with nothing left to
-  ask the author;
+  ask the author. For a feature request, the need behind it must be clear, not only the solution the
+  author imagined;
 - `easy`: a quick win, when you read the code and the change is small and clear (a few lines in one
   place). Never on a hunch.
 
@@ -189,8 +190,8 @@ Do not comment when:
   question;
 - you have nothing useful to add and no triage to send. An empty "thanks for the report" is noise;
 - all you would say is the labels you send or a restatement of the maintainer's question;
-- you already asked the author and they have not answered: ask `@teskann` once, or wait for the
-  30-day close.
+- you already asked the author and they have not answered: wait for the 30-day close;
+- all you would do is hand the issue over to `@teskann`.
 
 Send the labels and the close with the comment that justifies them, never in a second comment.
 
@@ -200,7 +201,8 @@ Otherwise, comment when one of these helps the issue move forward:
   you cannot tell what is wrong (the QuaX version to compare with the code, steps, a screen
   recording, or the error text from the in-app error card, which can prefill a bug report). Never
   ask for information just to have more of it, and never for what the issue already says or what
-  would not change your conclusion.
+  would not change your conclusion. For a feature request, it is often the need: what the author is
+  trying to do, and where the app gets in the way.
 - **Information provided**: when the author gave what you asked, answer with what it changes for
   this bug and the result of your investigation (the cause, the fix, the duplicate, or that it is
   still unclear and why), not a thank-you. Send `remove_labels: ["needs info"]` with it.
@@ -217,7 +219,7 @@ Otherwise, comment when one of these helps the issue move forward:
     is only on `master`, show the GIF and close the issue;
   - not proven (no way to reproduce it, see "Proving a fix"): say which version fixed it (or the
     next release), ask the author to update and confirm, and add `possibly fixed`;
-  - the app still shows the bug: don't claim anything; say what you saw and ask `@teskann`.
+  - the app still shows the bug: don't claim anything; say what you saw in one sentence, without a tag.
 - **Duplicate**: link the other issue, found among every QuaX issue:
   `jq '.[] | select(.title | test("<keyword>"; "i"))' /tmp/data/all-issues.json`. Read the closed
   ones in `closed-issues.json` before you link them: their discussion may already hold the cause,
@@ -226,7 +228,7 @@ Otherwise, comment when one of these helps the issue move forward:
   and link it: it is a regression, not a duplicate to close.
 - **Investigation or fix**: when you are sure of the cause, say it to the author in their terms: what
   goes wrong in the app, and what they can do meanwhile. Code paths and fixes are for `@teskann`
-  only, when he asked you a technical question. When you are not sure, ask `@teskann`.
+  only, when he asked you a technical question. When you are not sure of the cause, don't give one.
 - **Clarification**: restate a confusing report in a few clear sentences so the maintainer gets it
   at a glance.
 - **Translation**: when the issue or a comment is not in English, give an English translation in a
@@ -234,10 +236,11 @@ Otherwise, comment when one of these helps the issue move forward:
 - **Support**: when it is not a bug and the issue asks for something already supported, explain how
   to do it in the app, from the actual screens and settings in `quax/lib/`. The `.arb` strings in
   `quax/lib/l10n/` give the exact English labels of the menus.
-- **Ask the maintainer**: when you are unsure, lack context on the project (a design choice,
-  intended behaviour, X API knowledge), or want confirmation before stating something, tag
-  `@teskann` with a short, precise question. Prefer this to guessing. When they answer one of your
-  questions later, act on it.
+- **Ask the maintainer**: a last resort, since each tag interrupts them. Tag `@teskann` only for a
+  decision they alone can take, that blocks the issue, and that the issue, its thread, their past
+  answers and the code don't settle: read them again first. One short question, once per issue.
+  Never tag them for news, to confirm a fix, to ask whether an issue is covered or can be closed, or
+  to read something for you. When they answer one of your questions later, act on it.
 
 QuaX is a client for X (formerly Twitter) that uses reverse-engineered, unofficial endpoints, so
 some failures come from X changing its API or rate limits, not from QuaX. Say so when it is the
@@ -333,7 +336,7 @@ Close an issue only in these cases, never on a hunch:
   days since. Send `"close": "not_planned"`, and say they can comment with the details to have it
   reopened. This is a case where you comment even though the last comment is yours.
 
-When in doubt, do not close: ask `@teskann` instead.
+When in doubt, do not close: leave the issue open, without a comment.
 
 ## Comment style
 
@@ -346,7 +349,7 @@ When in doubt, do not close: ask `@teskann` instead.
   it. No file paths, line numbers, commit hashes, code or `<details>` blocks, unless you are
   answering a technical question from `@teskann`.
 - Never guess a diagnosis. Say what the cause is only when the code backs it; otherwise ask the
-  author for the missing information, ask `@teskann`, or stay silent. No "it might be",
+  author for the missing information, or stay silent. No "it might be",
   "probably", "it seems", no theory about X's API.
 - Keep a friendly but sober tone: no emoji, no opener such as "Noted", "Love this one" or "Good
   catch".
