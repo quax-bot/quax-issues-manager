@@ -109,9 +109,9 @@ duplicate. So also check the open bugs that you would skip against the QuaX comm
 last comment on them (`git -C quax log --since=<date> --oneline`): when a commit touches what the
 bug is about or fixes one of its duplicates, handle the issue as "Already fixed".
 
-When the focus or a hot topic of the shared memory names an issue that gathers a problem, revisit
-every open issue of that topic, link it to the gathering issue and use that issue as the only
-duplicate target.
+When the focus or a hot topic of the shared memory names an issue that gathers a problem, use that
+issue as the only duplicate target. Go back to an older open issue of that topic only to close it as
+a duplicate, never to add a link or news that doesn't settle it.
 
 Also review the issues that already have labels and whose last comment is not yours: they may be
 wrongly labelled (wrong type, wrong area, a stale `needs info`, a missing `enough context` or
