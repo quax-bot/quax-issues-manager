@@ -169,7 +169,8 @@ Reuse the existing labels first. Add every label that fits:
 - a state, when it applies: `needs info` (you asked the author something), `possibly fixed` (you
   think a released version fixed it), `api change` (X changed its API on its side).
 - `enough context`: the issue holds what a developer needs to investigate it, with nothing left to
-  ask the author;
+  ask the author. For a feature request, the need behind it must be clear, not only the solution the
+  author imagined;
 - `easy`: a quick win, when you read the code and the change is small and clear (a few lines in one
   place). Never on a hunch.
 
@@ -200,7 +201,8 @@ Otherwise, comment when one of these helps the issue move forward:
   you cannot tell what is wrong (the QuaX version to compare with the code, steps, a screen
   recording, or the error text from the in-app error card, which can prefill a bug report). Never
   ask for information just to have more of it, and never for what the issue already says or what
-  would not change your conclusion.
+  would not change your conclusion. For a feature request, it is often the need: what the author is
+  trying to do, and where the app gets in the way.
 - **Information provided**: when the author gave what you asked, answer with what it changes for
   this bug and the result of your investigation (the cause, the fix, the duplicate, or that it is
   still unclear and why), not a thank-you. Send `remove_labels: ["needs info"]` with it.
